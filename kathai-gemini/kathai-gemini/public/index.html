@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kathai – Story &amp; Post Writer</title>
+  <!-- content="A writing assistant that creates stories and social media posts in English, Tamil, or a Tamil-English hybrid (Tanglish). You pick a language, a story or post format, tone and length, describe your idea, and Claude writes it. Indigo and turmeric design with a kolam dot pattern. -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400;600&family=Noto+Serif+Tamil:wght@600;800&display=swap">
+  <style>
+    :root {
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      --bg: #f7f5fb;
+      --ink: #1f1a3d;
+      --soft: #5a5478;
+      --card: #fff;
+      --line: #ddd8ec;
+      --acc: #e0a419;
+      --accInk: #1f1a3d;
+      --dot: #d7d1ea
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #15122b;
+        --ink: #efeaff;
+        --soft: #aaa3cc;
+        --card: #1f1b3a;
+        --line: #353058;
+        --dot: #2c2750
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #15122b;
+      --ink: #efeaff;
+      --soft: #aaa3cc;
+      --card: #1f1b3a;
+      --line: #353058;
+      --dot: #2c2750
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 17px/1.6 "Hind Madurai", "Noto Sans Tamil", system-ui, sans-serif;
+      background-image: radial-gradient(var(--dot) 1.6px, transparent 1.6px);
+      background-size: 22px 22px
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 18px 60px
+    }
+
+    h1 {
+      font: 800 clamp(2.2rem, 7vw, 3.4rem)/1.1 "Noto Serif Tamil", serif;
+      margin: 0
+    }
+
+    .sub {
+      color: var(--soft);
+      margin: 6px 0 24px
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px
+    }
+
+    .row {
+      margin-bottom: 16px
+    }
+
+    .lbl {
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block
+    }
+
+    .seg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    .seg button {
+      border: 1.5px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font: inherit;
+      cursor: pointer
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink)
+    }
+
+    select,
+    textarea {
+      width: 100%;
+      font: inherit;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    @media(max-width:520px) {
+      .grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .go {
+      width: 100%;
+      background: var(--acc);
+      color: var(--accInk);
+      border: 0;
+      border-radius: 10px;
+      padding: 13px;
+      font: 600 1.05rem "Hind Madurai", sans-serif;
+      cursor: pointer
+    }
+
+    .go:disabled {
+      opacity: .6;
+      cursor: wait
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--acc);
+      outline-offset: 2px
+    }
+
+    #out {
+      margin-top: 22px;
+      white-space: pre-wrap
+    }
+
+    #out:empty {
+      display: none
+    }
+
+    .tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px
+    }
+
+    .tools button {
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font: inherit;
+      cursor: pointer
+    }
+
+    .hide {
+      display: none
+    }
+
+    .msg {
+      color: var(--soft);
+      margin-top: 10px
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>கதை · Kathai</h1>
+    <p class="sub">Write stories and social posts in English, Tamil, or a mix of both.</p>
+    <div class="panel">
+      <div class="row"><span class="lbl">Language</span>
+        <div class="seg" data-k="lang"><button aria-pressed="true" data-v="English">English</button><button
+            data-v="Tamil">தமிழ்</button><button data-v="Hybrid">Hybrid (Tanglish)</button></div>
+      </div>
+      <div class="row"><span class="lbl">What to write</span>
+        <div class="seg" data-k="kind"><button aria-pressed="true" data-v="Story">Story</button><button
+            data-v="Post">Social post</button></div>
+      </div>
+      <div class="grid row">
+        <label><span class="lbl">Tone</span><select id="tone">
+            <option>Heartwarming</option>
+            <option>Funny</option>
+            <option>Inspiring</option>
+            <option>Emotional</option>
+            <option>Thrilling</option>
+            <option>Kids-friendly</option>
+            <option>Professional</option>
+          </select></label>
+        <label id="lenBox"><span class="lbl">Length</span><select id="len">
+            <option>Short (~200 words)</option>
+            <option selected>Medium (~500 words)</option>
+            <option>Long (~1000 words)</option>
+          </select></label>
+        <label id="platBox" class="hide"><span class="lbl">Platform</span><select id="plat">
+            <option>Instagram</option>
+            <option>Facebook</option>
+            <option>WhatsApp status</option>
+            <option>X (Twitter)</option>
+            <option>LinkedIn</option>
+            <option>YouTube description</option>
+          </select></label>
+      </div>
+      <label class="row" style="display:block"><span class="lbl">Your idea</span>
+        <textarea id="idea"
+          placeholder="e.g. A grandmother in Pollachi teaches her grandson to climb a coconut tree"></textarea></label>
+      <button class="go" id="go">Write it</button>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div id="res" class="hide">
+      <div class="panel" id="out" aria-live="polite"></div>
+      <div class="tools">
+        <button id="copy">Copy</button>
+        <button data-r="Make it shorter.">Shorter</button>
+        <button data-r="Make it more emotional and vivid.">More emotional</button>
+        <button data-r="Rewrite it with a different ending or angle.">Try another version</button>
+        <button id="post"
+          data-r="Turn this into a short engaging social media post with a hook, emojis and 5 relevant hashtags, in the same language.">Make
+          it a post</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    const st = { lang: "English", kind: "Story" }; let last = "", sample = null, busy = false;
+    const $ = id => document.getElementById(id);
+    document.querySelectorAll(".seg").forEach(g => g.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); st[g.dataset.k] = b.dataset.v;
+      const p = st.kind === "Post"; $("platBox").classList.toggle("hide", !p); $("lenBox").classList.toggle("hide", p);
+    }));
+    const langRule = {
+      English: "Write entirely in natural, fluent English.",
+      Tamil: "Write entirely in natural, fluent Tamil using Tamil script (தமிழ்). Avoid English words unless they are common names.",
+      Hybrid: "Write in Tanglish: a natural mix of Tamil and English the way young Tamil speakers talk and text, with Tamil words written in English (Roman) letters, e.g. 'Machan, inniku semma vibe da!'."
+    };
+    function prompt() {
+      const idea = $("idea").value.trim();
+      const base = langRule[st.lang] + " Tone: " + $("tone").value + ". ";
+      return st.kind === "Story"
+        ? base + "Write an original story, length " + $("len").value + ", with a title on the first line. Idea: " + idea + ". Output only the title and story."
+        : base + "Write one ready-to-publish " + $("plat").value + " post fitting that platform's style and length, with a strong hook, suitable emojis and relevant hashtags. Topic: " + idea + ". Output only the post.";
+    }
+    async function run(text) {
+      if (busy) return;
+      if (location.protocol === "file:") {
+        $("msg").textContent = "Open http://localhost:3000 after starting server.js; don't open index.html directly.";
+        return;
+      }
+      busy = true; $("go").disabled = true; $("msg").textContent = "Writing…"; $("res").classList.remove("hide"); $("out").textContent = "";
+      const messages = typeof text === "string" ? [{ role: "user", content: text }] : text;
+      try {
+        const r = await fetch("/api/write", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages }) });
+        const responseText = await r.text();
+        let d;
+        try { d = responseText ? JSON.parse(responseText) : null; }
+        catch { throw new Error("The server returned an invalid response (HTTP " + r.status + ")."); }
+        if (!r.ok) throw new Error(d?.error || "Request failed (HTTP " + r.status + ").");
+        if (typeof d?.text !== "string") throw new Error(d?.error || "The server returned an empty response (HTTP " + r.status + ").");
+        last = d.text; $("out").textContent = last; $("msg").textContent = "";
+      } catch (e) { $("msg").textContent = "Couldn’t write that: " + e.message; }
+      busy = false; $("go").disabled = false;
+    }
+    $("go").onclick = () => { if (!$("idea").value.trim()) { $("msg").textContent = "Describe your idea first."; $("idea").focus(); return; } run(prompt()); };
+    document.querySelectorAll("[data-r]").forEach(b => b.onclick = () => {
+      if (!last) return;
+      run([{ role: "user", content: prompt() }, { role: "assistant", content: last }, { role: "user", content: b.dataset.r + " " + langRule[st.lang] + " Output only the result." }]);
+    });
+    $("copy").onclick = async () => { try { await navigator.clipboard.writeText($("out").textContent); $("copy").textContent = "Copied"; setTimeout(() => $("copy").textContent = "Copy", 1500); } catch (e) { $("msg").textContent = "Select the text to copy it."; } };
+  </script>
+</body>
+
+</html>
